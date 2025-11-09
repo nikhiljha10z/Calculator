@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smooth Calculator — All-in-one</title>
+  <style>
+    :root{
+      --bg:#0f1724; --panel:#0b1320; --accent:#67e8f9; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --btn:#0b2130; --btn-hover: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;
+      background: radial-gradient(1200px 600px at 10% 10%,#081129 0%,transparent 10%),
+                  radial-gradient(1000px 500px at 90% 90%,#071428 0%,transparent 10%),
+                  var(--bg);
+      display:flex;align-items:center;justify-content:center;padding:24px;color:#e6eef6
+    }
+
+    .calculator{
+      width:360px; max-width:96vw; border-radius:18px; padding:18px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px);
+    }
+
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#7c5cff);font-weight:700;color:#042f3d}
+    .title{font-size:15px;font-weight:600}
+    .subtitle{font-size:12px;color:var(--muted)}
+
+    .display{
+      height:92px;border-radius:12px;padding:12px;background:var(--glass);display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;margin-bottom:12px
+    }
+    .expression{color:var(--muted);font-size:14px;opacity:.95;word-break:break-all}
+    .result{font-size:28px;font-weight:700}
+
+    .grid{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:10px
+    }
+    button.key{
+      height:56px;border-radius:12px;border:0;background:var(--btn);color:var(--muted);font-size:18px;font-weight:600;cursor:pointer;outline:none;
+      box-shadow: 0 6px 12px rgba(5,10,20,0.45);transition:transform .08s ease, box-shadow .08s ease, background .12s;
+    }
+    button.key:active{transform:translateY(2px);box-shadow: 0 3px 8px rgba(0,0,0,0.5)}
+    button.key:hover{background:var(--btn-hover)}
+
+    .op{background:linear-gradient(180deg, rgba(103,232,249,0.12), rgba(124,92,255,0.06)); color:var(--accent)}
+    .wide{grid-column:span 2}
+    .zero{grid-column:span 2}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .small-btn{height:38px;padding:8px 10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer}
+
+    .footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+
+    /* history drawer */
+    .history{margin-top:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);border-radius:10px;padding:8px;max-height:120px;overflow:auto}
+    .history-item{display:flex;justify-content:space-between;padding:6px 8px;border-radius:8px;margin-bottom:6px;background:rgba(255,255,255,0.01)}
+    .history-item span{font-size:13px;color:var(--muted)}
+    .history-item .hres{font-weight:700}
+
+    /* responsive tweaks */
+    @media (max-width:420px){.calculator{padding:14px}.display{height:84px}}
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Calculator">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">×</div>
+        <div>
+          <div class="title">Smooth Calc</div>
+          <div class="subtitle">Fast • Accurate • Keyboard friendly</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="small-btn" id="clearAll">AC</button>
+        <button class="small-btn" id="undo">⌫</button>
+      </div>
+    </div>
+
+    <div class="display" id="display">
+      <div class="expression" id="expression">0</div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="grid" id="keys">
+      <button class="key" data-key="(">(</button>
+      <button class="key" data-key=")">)</button>
+      <button class="key" data-key="%">%</button>
+      <button class="key op" data-key="/">÷</button>
+
+      <button class="key" data-key="7">7</button>
+      <button class="key" data-key="8">8</button>
+      <button class="key" data-key="9">9</button>
+      <button class="key op" data-key="*">×</button>
+
+      <button class="key" data-key="4">4</button>
+      <button class="key" data-key="5">5</button>
+      <button class="key" data-key="6">6</button>
+      <button class="key op" data-key="-">−</button>
+
+      <button class="key" data-key="1">1</button>
+      <button class="key" data-key="2">2</button>
+      <button class="key" data-key="3">3</button>
+      <button class="key op" data-key="+">+</button>
+
+      <button class="key zero" data-key="0">0</button>
+      <button class="key" data-key=".">.</button>
+      <button class="key op" data-key="=">=</button>
+    </div>
+
+    <div class="footer">
+      <div id="tip">Tip: Use keyboard — numbers, + - * /, Enter for =</div>
+      <div id="version">v1.0</div>
+    </div>
+
+    <div class="history" id="history" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function(){
+      const exprEl = document.getElementById('expression');
+      const resEl = document.getElementById('result');
+      const keys = document.getElementById('keys');
+      const historyEl = document.getElementById('history');
+      const clearAll = document.getElementById('clearAll');
+      const undo = document.getElementById('undo');
+
+      let expr = '';
+      let lastResult = null;
+      const maxHistory = 10;
+      const history = [];
+
+      function render(){
+        exprEl.textContent = expr === '' ? '0' : expr;
+        resEl.textContent = lastResult === null ? '0' : formatNumber(lastResult);
+      }
+
+      function formatNumber(n){
+        if (Number.isFinite(n)){
+          const s = n.toString();
+          return s.length>12 ? n.toPrecision(10) : s;
+        }
+        return String(n);
+      }
+
+      function pushHistory(expression, result){
+        history.unshift({expression, result});
+        if(history.length>maxHistory) history.pop();
+        renderHistory();
+      }
+
+      function renderHistory(){
+        historyEl.innerHTML='';
+        history.forEach(h=>{
+          const it = document.createElement('div'); it.className='history-item';
+          const left = document.createElement('span'); left.textContent=h.expression;
+          const right = document.createElement('span'); right.className='hres'; right.textContent=h.result;
+          it.appendChild(left); it.appendChild(right);
+          it.addEventListener('click', ()=>{
+            expr = h.expression; lastResult = h.result; render();
+          });
+          historyEl.appendChild(it);
+        });
+      }
+
+      function safeEval(input){
+        // allow only digits, operators, parentheses, dot and spaces and percent
+        if(!/^[0-9+\-*/(). %]+$/.test(input)) throw 'Invalid characters';
+        // convert percent: replace 'number%' with '(number/100)'
+        // simple approach: replace % with '/100'
+        let sanitized = input.replace(/%/g, '/100');
+        // replace unicode minus signs if any
+        sanitized = sanitized.replace(/−/g,'-');
+        // replace ÷ × with / *
+        sanitized = sanitized.replace(/[×x]/g,'*').replace(/÷/g,'/');
+        // avoid sequences like '++' or '*/' to be evaluated by JS - let JS handle errors
+        // evaluate using Function (safer than eval inside this confined scope)
+        // Note: this runs on client side only.
+        /* eslint-disable no-new-func */
+        return Function('return ('+sanitized+')')();
+      }
+
+      function calculate(){
+        if(!expr) return;
+        try{
+          const val = safeEval(expr);
+          if(typeof val === 'number' && isFinite(val)){
+            lastResult = +Number(val.toString()).toFixed(10); // trim floating noise
+            pushHistory(expr, lastResult);
+          } else {
+            lastResult = String(val);
+          }
+        }catch(e){
+          lastResult = 'Error';
+        }
+        render();
+      }
+
+      keys.addEventListener('click', e=>{
+        const btn = e.target.closest('button[data-key]');
+        if(!btn) return;
+        const k = btn.getAttribute('data-key');
+        handleKey(k);
+      });
+
+      function handleKey(k){
+        if(k === '=') { calculate(); expr=''; return; }
+        if(k === 'AC') { expr=''; lastResult=null; render(); return; }
+        if(k === '⌫') { expr = expr.slice(0,-1); render(); return; }
+        // append
+        // prevent multiple dots in single number
+        if(k === '.'){
+          // find last token
+          const tokens = expr.split(/[^0-9.]/);
+          const last = tokens[tokens.length-1];
+          if(last.includes('.')) return;
+        }
+        expr += k;
+        render();
+      }
+
+      // keyboard support
+      window.addEventListener('keydown', e=>{
+        if(e.key === 'Enter') { e.preventDefault(); calculate(); expr=''; }
+        else if(e.key === 'Backspace') { expr=expr.slice(0,-1); render(); }
+        else if(e.key === 'Escape') { expr=''; lastResult=null; render(); }
+        else {
+          const map = {'/':'/','*':'*','-':'-','+':'+','%':'%','(':'(',' )':')','.' :'.'};
+          if((e.key>='0' && e.key<='9') || map[e.key]){
+            expr += e.key; render();
+          }
+        }
+      });
+
+      clearAll.addEventListener('click', ()=>{expr=''; lastResult=null; render();});
+      undo.addEventListener('click', ()=>{expr=expr.slice(0,-1); render();});
+
+      // initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
